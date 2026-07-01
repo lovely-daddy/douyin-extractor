@@ -1,0 +1,39 @@
+{
+  "name": "douyin-extractor",
+  "version": "1.0.0",
+  "description": "抖音视频转文本工具 - 零依赖、完全可移植版本，专为知识库优化",
+  "main": "src/cli.js",
+  "bin": {
+    "douyin-extractor": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "extract": "node src/cli.js extract",
+    "download": "node src/cli.js download",
+    "info": "node src/cli.js info",
+    "test": "node test/basic.test.js",
+    "config": "node src/cli.js config"
+  },
+  "keywords": [
+    "douyin",
+    "video",
+    "transcript",
+    "obsidian",
+    "whisper",
+    "knowledge-base",
+    "wiki",
+    "ai"
+  ],
+  "author": "douyin-extractor",
+  "license": "MIT-0",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lovely-daddy/douyin-extractor.git"
+  },
+  "homepage": "https://github.com/lovely-daddy/douyin-extractor#readme"
+}
