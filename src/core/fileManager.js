@@ -48,19 +48,18 @@ class TaskFileManager {
     const videoId = videoInfo.video_id || 'unknown';
     const sanitizedTitle = this.sanitizeFilename(videoInfo.title || 'untitled');
 
-    return `${datePrefix}-${videoId}-${sanitizedTitle}`;
+    return `[${datePrefix}]_dy_${sanitizedTitle}_${videoId}`;
   }
 
   /**
    * 生成基础文件名（不含扩展名）
-   * 格式：YYYY-MM-DD-video_id
+   * 格式：video_id
    * @param {object} videoInfo - 视频信息
    * @returns {string} 基础文件名
    */
   generateBaseFileName(videoInfo) {
-    const datePrefix = this.getDatePrefix();
     const videoId = videoInfo.video_id || 'unknown';
-    return `${datePrefix}-${videoId}`;
+    return videoId;
   }
 
   /**

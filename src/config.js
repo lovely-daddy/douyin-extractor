@@ -27,6 +27,9 @@ class ConfigManager {
 
     // 4. 自动检测工具路径
     this.autoDetectTools();
+
+    // 5. 验证配置
+    this.validateConfig();
   }
 
   /**
@@ -115,7 +118,7 @@ class ConfigManager {
 
     // 输出路径
     if (process.env.DOUYIN_OUTPUT_DIR) {
-      this.config.output.local_files.path = process.env.DOUYIN_OUTPUT_DIR;
+      this.config.paths.output_root = process.env.DOUYIN_OUTPUT_DIR;
     }
     if (process.env.DOUYIN_TEMP_DIR) {
       this.config.global.temp_dir = process.env.DOUYIN_TEMP_DIR;
@@ -124,14 +127,6 @@ class ConfigManager {
     // Obsidian 配置
     if (process.env.OBSIDIAN_VAULT_PATH) {
       this.config.output.obsidian.vault_path = process.env.OBSIDIAN_VAULT_PATH;
-    }
-
-    // AI 配置
-    if (process.env.OPENAI_API_KEY) {
-      this.config.ai.openai_api_key = process.env.OPENAI_API_KEY;
-    }
-    if (process.env.DOUYIN_AI_MODEL) {
-      this.config.ai.model = process.env.DOUYIN_AI_MODEL;
     }
   }
 
@@ -228,10 +223,64 @@ class ConfigManager {
   }
 
   /**
-   * 获取 AI 配置
+   * 验证配置合法性
    */
-  getAIConfig() {
-    return this.config.ai;
+  validateConfig() {
+    const errors = [];
+    const warnings = [];
+
+    // 验证路径配置
+    if (!this.config.paths || typeof this.config.paths !== 'object') {
+      errors.push('paths配置缺失或格式错误');
+    } else {
+      if (!this.config.paths.output_root) {
+        warnings.push('paths.output_root未设置，将使用默认值"./outputs"');
+      }
+    }
+
+    // 验证工具配置
+    if (!this.config.tools || typeof this.config.tools !== 'object') {
+      errors.push('tools配置缺失或格式错误');
+    }
+
+    // 验证转录配置
+    if (!this.config.transcription || typeof this.config.transcription !== 'object') {
+      errors.push('transcription配置缺失或格式错误');
+    } else {
+      const validModels = ['tiny', 'base', 'small', 'medium', 'large'];
+      if (!validModels.includes(this.config.transcription.model)) {
+        warnings.push(`transcription.model值"${this.config.transcription.model}"无效，应为${validModels.join('、')}`);
+      }
+
+      const validLanguages = ['zh', 'en', 'auto'];
+      if (!validLanguages.includes(this.config.transcription.language)) {
+        warnings.push(`transcription.language值"${this.config.transcription.language}"无效，建议使用${validLanguages.join('、')}`);
+      }
+    }
+
+    // 验证下载配置
+    if (!this.config.download || typeof this.config.download !== 'object') {
+      errors.push('download配置缺失或格式错误');
+    } else {
+      const validStrategies = ['auto', 'direct', 'ytdlp'];
+      if (!validStrategies.includes(this.config.download.strategy)) {
+        warnings.push(`download.strategy值"${this.config.download.strategy}"无效，应为${validStrategies.join('、')}`);
+      }
+    }
+
+    // 输出验证结果
+    if (warnings.length > 0) {
+      console.warn('⚠️  配置警告:');
+      warnings.forEach(warning => console.warn(`   - ${warning}`));
+    }
+
+    if (errors.length > 0) {
+      console.error('❌ 配置错误:');
+      errors.forEach(error => console.error(`   - ${error}`));
+      throw new Error('配置验证失败，请检查配置文件');
+    }
+
+    return true;
   }
 }
 

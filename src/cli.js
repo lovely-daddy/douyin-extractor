@@ -109,17 +109,8 @@ async function extractVideo(params) {
   const config = require('./config');
 
   // 处理路径参数：如果提供了命令行路径参数，临时覆盖配置
-  if (params['video-path']) {
-    config.set('paths.video', params['video-path']);
-  }
-  if (params['audio-path']) {
-    config.set('paths.audio', params['audio-path']);
-  }
-  if (params['transcript-path']) {
-    config.set('paths.transcript', params['transcript-path']);
-  }
   if (params['output-path']) {
-    config.set('paths.output', params['output-path']);
+    config.set('paths.output_root', params['output-path']);
   }
 
   const processor = new Processor({

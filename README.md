@@ -77,14 +77,33 @@ node src/cli.js extract "抖音视频链接"
 新的任务文件组织系统：
 ```
 outputs/
-├── 2026-07-01-7656434959373565120-视频标题/
-│   ├── 2026-07-01-7656434959373565120.mp4    # 视频
-│   ├── 2026-07-01-7656434959373565120.wav    # 音频
-│   ├── 2026-07-01-7656434959373565120.txt    # 转录
-│   ├── 2026-07-01-7656434959373565120.srt    # 字幕
-│   ├── 2026-07-01-7656434959373565120.json   # 元数据
-│   └── 2026-07-01-7656434959373565120.md     # Markdown
+├── [2026-07-14]_dy_如何学习Python_7656434959373565120/
+│   ├── 7656434959373565120.mp4           # 视频
+│   ├── 7656434959373565120.wav           # 音频
+│   ├── 7656434959373565120.txt           # 转录
+│   ├── 7656434959373565120.srt           # 字幕
+│   ├── 7656434959373565120.json          # 元数据
+│   ├── 如何学习Python.md                 # Markdown
+│   └── 如何学习Python_optimized.md       # Agent优化版本
 ```
+
+### 文件命名规则
+
+**任务文件夹**：`[YYYY-MM-DD]_dy_title_video_id`
+- 方括号中的日期便于识别和排序
+- `dy` 表示抖音（douyin）
+- 包含视频标题便于浏览
+- video_id确保唯一性
+
+**Markdown文件**：`title.md`
+- 直接使用视频标题
+- 简洁易读，便于知识管理
+- 优化版本：`title_optimized.md`
+
+**内部文件**：`video_id.ext`
+- 使用video_id作为文件名
+- 避免重复日期和标题信息
+- 支持格式：`.mp4`, `.wav`, `.txt`, `.srt`, `.json`
 
 ## 📝 使用说明
 
@@ -130,17 +149,28 @@ node src/cli.js extract "链接" --video-path "D:/temp/video"
 {
   "paths": {
     "output_root": "./outputs",
-    "auto_create": true
+    "auto_create": true,
+    "folder_naming": "[YYYY-MM-DD]_dy_title_video_id",
+    "file_naming": "video_id"
   },
   "tools": {
     "ffmpeg_path": "",
     "whisper_path": "",
+    "ytdlp_path": "",
     "auto_detect": true
   },
   "transcription": {
     "engine": "whisper-cli",
     "model": "medium",
-    "language": "zh"
+    "language": "zh",
+    "keep_timestamps": true
+  },
+  "output": {
+    "default_format": "obsidian",
+    "obsidian": {
+      "vault_path": "",
+      "subfolder": "抖音内容"
+    }
   }
 }
 ```

@@ -6,7 +6,7 @@
 class ObsidianFormatter {
   constructor(config = {}) {
     this.config = {
-      vault_path: config.obsidian_vault || '',
+      vault_path: config.vault_path || '',
       subfolder: config.subfolder || '抖音内容',
       create_folders: config.create_folders !== false,
       keep_original_title: config.keep_original_title !== false,
@@ -72,14 +72,12 @@ class ObsidianFormatter {
    */
   generateFilename(videoInfo) {
     const { sanitizeFilename } = require('../utils/helpers');
+
     const title = this.config.keep_original_title
       ? videoInfo.title
       : `douyin_${videoInfo.video_id}`;
 
-    const safeTitle = sanitizeFilename(title);
-    const timestamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-
-    return `${timestamp}_${safeTitle}`;
+    return sanitizeFilename(title);
   }
 
   /**
@@ -340,9 +338,9 @@ tags: [${tags.map(t => `"${t}"`).join(', ')}]
         ensureDir(targetPath);
       }
     } else {
-      // 使用新的paths.output配置，回退到默认路径
+      // 使用paths.output_root配置，回退到默认路径
       const config = require('../config');
-      const outputDir = config.get('paths.output', './temp/obsidian');
+      const outputDir = config.get('paths.output_root', './temp/obsidian');
       targetPath = outputDir;
       ensureDir(targetPath);
     }

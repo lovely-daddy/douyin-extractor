@@ -115,25 +115,44 @@ class DouyinExtractorSkill {
 
       const processor = this.initProcessor();
 
-      // 执行下载和转录（不包含AI处理）
-      console.log(`[douyin-extractor] 📥 下载视频...`);
-      const videoInfo = await processor.downloadVideo(url, {});
-      console.log(`[douyin-extractor] ✅ 视频下载完成: ${videoInfo.title}`);
+      // 使用Processor的完整workflow
+      console.log(`[douyin-extractor] 🚀 启动完整处理流程...`);
+      const processResult = await processor.process(url, {});
 
-      console.log(`[douyin-extractor] 🎵 提取音频...`);
-      const audioPath = await processor.extractAudio(videoInfo.localPath);
-      console.log(`[douyin-extractor] ✅ 音频提取完成`);
+      if (!processResult.success) {
+        throw new Error(processResult.message || '处理失败');
+      }
 
-      console.log(`[douyin-extractor] 🎤 语音识别...`);
-      const transcriptionResult = await processor.transcribe(audioPath);
-      console.log(`[douyin-extractor] ✅ 转录完成: ${transcriptionResult.transcript.substring(0, 100)}...`);
+      console.log(`[douyin-extractor] ✅ 处理完成: ${processResult.video_info.title}`);
+
+      // 读取转录文本和segments
+      const transcript = processResult.transcript;
+      const videoInfo = processResult.video_info;
+
+      // 从任务文件夹中读取segments数据
+      let segments = [];
+      try {
+        const fs = require('fs');
+        const metadataPath = require('path').join(processResult.task_folder, `${videoInfo.video_id}.json`);
+        if (fs.existsSync(metadataPath)) {
+          const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+          // 尝试从转录文件获取segments
+          const srtPath = require('path').join(processResult.task_folder, `${videoInfo.video_id}.srt`);
+          if (fs.existsSync(srtPath)) {
+            segments = this.parseSRT(fs.readFileSync(srtPath, 'utf8'));
+          }
+        }
+      } catch (error) {
+        console.log(`[douyin-extractor] ⚠️  无法读取segments数据: ${error.message}`);
+      }
 
       // 生成会话ID并保存状态
       const sessionId = stateManager.generateId(url);
       const transcriptData = {
         videoInfo: videoInfo,
-        transcript: transcriptionResult.transcript,
-        segments: transcriptionResult.segments || []
+        transcript: transcript,
+        segments: segments,
+        taskFolder: processResult.task_folder
       };
 
       stateManager.saveSession(sessionId, transcriptData);
@@ -145,13 +164,19 @@ class DouyinExtractorSkill {
       console.log(`[douyin-extractor] 📝 会话ID: ${sessionId}`);
       console.log(`[douyin-extractor] 🤖 请使用此会话ID调用 format() 方法并传入AI增强结果`);
 
+      // 构建结构化原始数据给Agent
+      const rawContentForLLM = this.buildRawContentForLLM(transcriptData);
+
       return {
         success: true,
         sessionId: sessionId,
-        transcript: transcriptionResult.transcript,
+        transcript: transcript,
         videoInfo: videoInfo,
+        raw_content_for_llm: rawContentForLLM,
         aiRequest: aiRequest,
-        next_step: "请使用LLM处理aiRequest中的任务，然后调用 format(sessionId, aiResults) 完成格式化"
+        task_folder: processResult.task_folder,
+        output_files: processResult.saved_files,
+        next_step: "Agent应基于raw_content_for_llm进行智能优化，然后在任务文件夹中创建optimized.md文件。"
       };
 
     } catch (error) {
@@ -163,6 +188,48 @@ class DouyinExtractorSkill {
         aiRequest: null
       };
     }
+  }
+
+  /**
+   * 构建给Agent的结构化原始数据
+   * @param {object} transcriptData - 转录数据
+   * @returns {object|null} 结构化的原始数据，如果无转录则返回null
+   */
+  buildRawContentForLLM(transcriptData) {
+    const { videoInfo, transcript, segments } = transcriptData;
+
+    // 如果没有转录数据，返回null
+    if (!transcript) {
+      return null;
+    }
+
+    return {
+      // 核心转录文本
+      full_text: transcript,
+
+      // 视频上下文信息（帮助Agent理解主题和风格）
+      video_info: {
+        title: videoInfo?.title || '',
+        author: videoInfo?.author || '',
+        duration: videoInfo?.duration || 0,
+        url: videoInfo?.url || ''
+      },
+
+      // 时间戳分段信息（帮助Agent分段处理）
+      segments: segments?.map(seg => ({
+        start: seg.start,
+        end: seg.end,
+        text: seg.text
+      })) || [],
+
+      // 统计信息（帮助Agent判断优化策略）
+      statistics: {
+        word_count: transcript.split(/\s+/).length,
+        segment_count: segments?.length || 0,
+        duration_seconds: Math.floor((videoInfo?.duration || 0) / 1000),
+        text_length: transcript.length
+      }
+    };
   }
 
   /**
@@ -377,6 +444,71 @@ ${this.truncateText(transcript, 2000)}
     if (!text) return '';
     if (text.length <= maxLength) return text;
     return text.substring(0, maxLength) + '...';
+  }
+
+  /**
+   * 解析SRT字幕文件
+   * @param {string} srtContent - SRT文件内容
+   * @returns {Array} segments数组
+   */
+  parseSRT(srtContent) {
+    const segments = [];
+    const lines = srtContent.split('\n');
+    let i = 0;
+
+    while (i < lines.length) {
+      // 跳过空行和序号
+      while (i < lines.length && lines[i].trim() === '') {
+        i++;
+      }
+      if (i >= lines.length) break;
+
+      // 跳过序号
+      i++;
+
+      // 解析时间轴
+      if (i >= lines.length) break;
+      const timeLine = lines[i].trim();
+      i++;
+
+      const timeMatch = timeLine.match(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/);
+      if (!timeMatch) continue;
+
+      const startTime = this.parseSRTTime(timeMatch[1]);
+      const endTime = this.parseSRTTime(timeMatch[2]);
+
+      // 收集文本内容
+      let text = '';
+      while (i < lines.length && lines[i].trim() !== '') {
+        text += lines[i].trim() + ' ';
+        i++;
+      }
+
+      segments.push({
+        start: startTime,
+        end: endTime,
+        text: text.trim()
+      });
+    }
+
+    return segments;
+  }
+
+  /**
+   * 解析SRT时间戳
+   * @param {string} timeStr - 时间戳字符串 (00:00:00,000)
+   * @returns {number} 秒数
+   */
+  parseSRTTime(timeStr) {
+    const match = timeStr.match(/(\d{2}):(\d{2}):(\d{2}),(\d{3})/);
+    if (!match) return 0;
+
+    const hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const seconds = parseInt(match[3], 10);
+    const milliseconds = parseInt(match[4], 10);
+
+    return hours * 3600 + minutes * 60 + seconds + milliseconds / 1000;
   }
 
   /**

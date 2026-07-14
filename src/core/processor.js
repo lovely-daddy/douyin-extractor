@@ -233,13 +233,16 @@ class Processor {
     try {
       // 1. 保存Markdown文件
       if (formattedOutput.format === 'obsidian') {
-        const markdownPath = this.fileManager.getMarkdownPath(taskFolder);
         const fs = require('fs');
         // formattedOutput.data是Obsidian格式化器返回的对象 {filename, content, extension}
-        const markdownContent = formattedOutput.data.content || formattedOutput.data;
+        const obsidianData = formattedOutput.data;
+        const markdownContent = obsidianData.content;
+        const filename = obsidianData.filename + obsidianData.extension;
+        const markdownPath = path.join(taskFolder.path, filename);
+
         fs.writeFileSync(markdownPath, markdownContent, 'utf-8');
         savedFiles.push(markdownPath);
-        console.log(`✅ Markdown文件已保存: ${path.basename(markdownPath)}`);
+        console.log(`✅ Markdown文件已保存: ${filename}`);
       }
 
       // 2. 保存转录文本（如果还没有保存）

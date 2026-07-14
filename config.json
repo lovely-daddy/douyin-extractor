@@ -2,8 +2,8 @@
   "paths": {
     "output_root": "./outputs",
     "auto_create": true,
-    "folder_naming": "YYYY-MM-DD-video_id-title",
-    "file_naming": "YYYY-MM-DD-video_id"
+    "folder_naming": "[YYYY-MM-DD]_dy_title_video_id",
+    "file_naming": "video_id"
   },
   "tools": {
     "ffmpeg_path": "",
@@ -42,6 +42,11 @@
     "keep_timestamps": true,
     "semantic_segment": true
   },
+  "audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "bit_depth": 16
+  },
   "output": {
     "default_format": "obsidian",
     "encoding": "utf-8",
@@ -53,11 +58,6 @@
       "create_folders": true,
       "keep_original_title": true,
       "keep_timestamps": true
-    },
-    "local_files": {
-      "enabled": true,
-      "path": "./outputs",
-      "structure": "by_date"
     }
   },
   "file_management": {
