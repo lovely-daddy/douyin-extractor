@@ -42,12 +42,11 @@ class WhisperTranscriber {
       const audioFileName = require('path').basename(audioPath, require('path').extname(audioPath));
       const outputFileName = require('path').join(outputDir, audioFileName);
 
-      // 使用绝对路径指定模型文件
+      // 使用标准的 Whisper 命令行参数格式
       const modelSize = this.config.model || 'small';
-      const modelPath = this.getModelPath(modelSize);
 
       await this.execWhisper(
-        '-m', modelPath,
+        '-m', `ggml-${modelSize}.bin`,  // Whisper 标准格式: ggml-small.bin, ggml-medium.bin 等
         '-l', this.config.language,
         '-otxt',
         '-osrt',  // 生成SRT字幕文件（包含时间戳）
@@ -83,30 +82,6 @@ class WhisperTranscriber {
     }
   }
 
-  /**
-   * 获取模型文件的绝对路径
-   */
-  getModelPath(modelSize) {
-    const { execSync } = require('child_process');
-
-    // 获取 whisper 可执行文件的路径
-    let whisperPath;
-    try {
-      whisperPath = execSync('which whisper', { encoding: 'utf-8' }).trim();
-    } catch (error) {
-      // 如果 which 失败，使用默认路径（用户需要根据实际安装位置修改）
-      whisperPath = 'whisper'; // 依赖系统PATH环境变量
-    }
-
-    // 获取 whisper 所在目录
-    const whisperDir = whisperPath.substring(0, whisperPath.lastIndexOf('/'));
-
-    // 转换为 Windows 风格路径：/d/SMUSoftware/... -> D:\SMUSoftware\...
-    const windowsPath = whisperDir.replace(/^\/([a-z])\//, '$1:\\').replace(/\//g, '\\');
-
-    // 构建模型文件路径（Windows风格）
-    return `${windowsPath}\\ggml-${modelSize}.bin`;
-  }
 
   /**
    * 执行 whisper 命令
