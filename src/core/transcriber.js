@@ -14,6 +14,7 @@ class WhisperTranscriber {
     };
 
     this.whisperPath = config.whisper_path || 'whisper';
+    this.whisperModelDir = config.whisper_model_dir || '';  // 支持手动配置模型目录
   }
 
   /**
@@ -45,8 +46,25 @@ class WhisperTranscriber {
       // 使用标准的 Whisper 命令行参数格式
       const modelSize = this.config.model || 'small';
 
+      // 智能路径推断：手动配置 → 自动推断 → 相对路径
+      let modelPath;
+      if (this.whisperModelDir && this.whisperModelDir.length > 0) {
+        // 1. 优先使用手动配置的模型目录
+        modelPath = require('path').join(this.whisperModelDir, `ggml-${modelSize}.bin`);
+        console.log(`[Whisper] 使用配置的模型目录: ${modelPath}`);
+      } else if (this.whisperPath && this.whisperPath !== 'whisper') {
+        // 2. 自动推断：从 whisper_cli 路径推断模型目录
+        const whisperDir = require('path').dirname(this.whisperPath);
+        modelPath = require('path').join(whisperDir, `ggml-${modelSize}.bin`);
+        console.log(`[Whisper] 自动推断模型路径: ${modelPath}`);
+      } else {
+        // 3. 兜底：使用相对路径
+        modelPath = `ggml-${modelSize}.bin`;
+        console.log(`[Whisper] 使用相对路径: ${modelPath}`);
+      }
+
       await this.execWhisper(
-        '-m', `ggml-${modelSize}.bin`,  // Whisper 标准格式: ggml-small.bin, ggml-medium.bin 等
+        '-m', modelPath,  // 使用完整路径
         '-l', this.config.language,
         '-otxt',
         '-osrt',  // 生成SRT字幕文件（包含时间戳）

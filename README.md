@@ -54,6 +54,7 @@ sudo apt install ffmpeg
   "tools": {
     "ffmpeg_path": "/usr/bin/ffmpeg",
     "whisper_path": "/usr/local/bin/whisper",
+    "whisper_model_dir": "",
     "auto_detect": true
   }
 }
@@ -156,6 +157,7 @@ node src/cli.js extract "链接" --video-path "D:/temp/video"
   "tools": {
     "ffmpeg_path": "",
     "whisper_path": "",
+    "whisper_model_dir": "",
     "ytdlp_path": "",
     "auto_detect": true
   },

@@ -8,9 +8,11 @@
   "tools": {
     "ffmpeg_path": "",
     "whisper_path": "",
+    "whisper_model_dir": "",
     "ytdlp_path": "",
     "auto_detect": true
   },
+  "_comment_whisper_model_dir": "可选配置。系统会自动从 whisper_path 推断模型目录（适用于90%+的标准安装情况）。只有当模型文件单独存放时，才需要手动配置此选项。",
   "global": {
     "app_name": "douyin-extractor",
     "version": "1.0.0",

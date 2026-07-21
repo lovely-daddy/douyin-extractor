@@ -27,7 +27,8 @@ class Processor {
     this.downloadManager = new HybridDownloadManager(config.get('download', {}));
     this.transcriber = new WhisperTranscriber({
       transcription: config.get('transcription', {}),
-      whisper_path: config.get('tools.whisper_path', '')
+      whisper_path: config.get('tools.whisper_path', ''),
+      whisper_model_dir: config.get('tools.whisper_model_dir', '')  // 传递模型目录配置
     });
     this.audioProcessor = new AudioProcessor({
       audio: config.get('audio', {}),

@@ -25,6 +25,7 @@ version: 1.0.0
   "tools": {
     "ffmpeg_path": "",
     "whisper_path": "",
+    "whisper_model_dir": "",
     "auto_detect": true
   },
   "paths": {
