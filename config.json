@@ -1,9 +1,7 @@
 {
   "paths": {
     "output_root": "./outputs",
-    "auto_create": true,
-    "folder_naming": "[YYYY-MM-DD]_dy_title_video_id",
-    "file_naming": "video_id"
+    "auto_create": true
   },
   "tools": {
     "ffmpeg_path": "",
@@ -13,32 +11,19 @@
     "auto_detect": true
   },
   "_comment_whisper_model_dir": "可选配置。系统会自动从 whisper_path 推断模型目录（适用于90%+的标准安装情况）。只有当模型文件单独存放时，才需要手动配置此选项。",
-  "global": {
-    "app_name": "douyin-extractor",
-    "version": "1.0.0",
-    "temp_dir": "./temp",
-    "log_level": "INFO",
-    "max_retries": 3
-  },
   "download": {
-    "strategy": "auto",
     "direct_priority": true,
     "ytdlp_fallback": true,
-    "timeout": 120,
     "direct_parser": {
-      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1",
-      "max_retries": 3,
-      "retry_delay": 2000
+      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1"
     },
     "ytdlp": {
       "enabled": true,
-      "auto_detect": true,
       "path": "",
       "args": ["--no-warnings"]
     }
   },
   "transcription": {
-    "engine": "whisper-cli",
     "model": "medium",
     "language": "zh",
     "keep_timestamps": true,
@@ -46,16 +31,11 @@
   },
   "audio": {
     "sample_rate": 16000,
-    "channels": 1,
-    "bit_depth": 16
+    "channels": 1
   },
   "output": {
     "default_format": "obsidian",
-    "encoding": "utf-8",
-    "line_ending": "auto",
     "obsidian": {
-      "enabled": true,
-      "vault_path": "",
       "subfolder": "抖音内容",
       "create_folders": true,
       "keep_original_title": true,
@@ -65,8 +45,6 @@
   "file_management": {
     "temp_cleanup": true,
     "keep_video": false,
-    "keep_audio": false,
-    "deduplication": true,
-    "overwrite_strategy": "ask"
+    "keep_audio": false
   }
 }

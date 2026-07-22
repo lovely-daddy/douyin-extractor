@@ -93,11 +93,11 @@ class DouyinExtractorSkill {
   initProcessor(options = {}) {
     if (!this.processor) {
       this.processor = new Processor({
-        output_format: 'obsidian',
-        keep_video: false,
-        keep_audio: false,
-        temp_cleanup: true,
-        semantic_segment: true
+        output_format: config.get('output.default_format', 'obsidian'),
+        keep_video: config.get('file_management.keep_video', false),
+        keep_audio: config.get('file_management.keep_audio', false),
+        temp_cleanup: config.get('file_management.temp_cleanup', true),
+        semantic_segment: config.get('transcription.semantic_segment', true)
       });
     }
     return this.processor;

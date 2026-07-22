@@ -150,9 +150,7 @@ node src/cli.js extract "链接" --video-path "D:/temp/video"
 {
   "paths": {
     "output_root": "./outputs",
-    "auto_create": true,
-    "folder_naming": "[YYYY-MM-DD]_dy_title_video_id",
-    "file_naming": "video_id"
+    "auto_create": true
   },
   "tools": {
     "ffmpeg_path": "",
@@ -162,16 +160,39 @@ node src/cli.js extract "链接" --video-path "D:/temp/video"
     "auto_detect": true
   },
   "transcription": {
-    "engine": "whisper-cli",
     "model": "medium",
     "language": "zh",
-    "keep_timestamps": true
+    "keep_timestamps": true,
+    "semantic_segment": true
+  },
+  "audio": {
+    "sample_rate": 16000,
+    "channels": 1
   },
   "output": {
     "default_format": "obsidian",
     "obsidian": {
-      "vault_path": "",
-      "subfolder": "抖音内容"
+      "subfolder": "抖音内容",
+      "create_folders": true,
+      "keep_original_title": true,
+      "keep_timestamps": true
+    }
+  },
+  "file_management": {
+    "temp_cleanup": true,
+    "keep_video": false,
+    "keep_audio": false
+  },
+  "download": {
+    "direct_priority": true,
+    "ytdlp_fallback": true,
+    "direct_parser": {
+      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1"
+    },
+    "ytdlp": {
+      "enabled": true,
+      "path": "",
+      "args": ["--no-warnings"]
     }
   }
 }

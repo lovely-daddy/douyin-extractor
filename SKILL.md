@@ -22,15 +22,16 @@ version: 1.0.0
 **修改config.json：**
 ```json
 {
+  "paths": {
+    "output_root": "./outputs",
+    "auto_create": true
+  },
   "tools": {
     "ffmpeg_path": "",
     "whisper_path": "",
     "whisper_model_dir": "",
+    "ytdlp_path": "",
     "auto_detect": true
-  },
-  "paths": {
-    "output_root": "./outputs",
-    "auto_create": true
   }
 }
 ```
@@ -147,28 +148,38 @@ outputs/
 {
   "paths": {
     "output_root": "./outputs",
-    "auto_create": true,
-    "folder_naming": "[YYYY-MM-DD]_dy_title_video_id",
-    "file_naming": "video_id"
+    "auto_create": true
   },
   "tools": {
     "ffmpeg_path": "",
     "whisper_path": "",
+    "whisper_model_dir": "",
     "ytdlp_path": "",
     "auto_detect": true
   },
   "transcription": {
-    "engine": "whisper-cli",
     "model": "medium",
     "language": "zh",
-    "keep_timestamps": true
+    "keep_timestamps": true,
+    "semantic_segment": true
+  },
+  "audio": {
+    "sample_rate": 16000,
+    "channels": 1
   },
   "output": {
     "default_format": "obsidian",
     "obsidian": {
-      "vault_path": "",
-      "subfolder": "抖音内容"
+      "subfolder": "抖音内容",
+      "create_folders": true,
+      "keep_original_title": true,
+      "keep_timestamps": true
     }
+  },
+  "file_management": {
+    "temp_cleanup": true,
+    "keep_video": false,
+    "keep_audio": false
   }
 }
 ```

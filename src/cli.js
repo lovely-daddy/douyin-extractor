@@ -115,10 +115,10 @@ async function extractVideo(params) {
 
   const processor = new Processor({
     output_format: params.format || params.f || 'obsidian',
-    keep_video: params['keep-video'] || false,
-    keep_audio: params['keep-audio'] || false,
-    temp_cleanup: params['no-cleanup'] ? false : true,
-    obsidian_path: params['obsidian-path'] || params.o,
+    keep_video: params['keep-video'] ?? config.get('file_management.keep_video'),
+    keep_audio: params['keep-audio'] ?? config.get('file_management.keep_audio'),
+    temp_cleanup: params['no-cleanup'] ? false : (params['cleanup'] ?? config.get('file_management.temp_cleanup')),
+    obsidian_path: params['obsidian-path'] ?? params['o'] ?? config.get('output.obsidian.subfolder'),
     ai_enabled: false  // CLI模式禁用自动AI，由LLM处理
   });
 

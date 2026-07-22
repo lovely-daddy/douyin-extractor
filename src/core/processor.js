@@ -12,11 +12,11 @@ const config = require('../config');
 class Processor {
   constructor(options = {}) {
     this.config = {
-      output_format: options.output_format || config.get('output.default_format', 'obsidian'),
-      keep_video: options.keep_video || config.get('file_management.keep_video', false),
-      keep_audio: options.keep_audio || config.get('file_management.keep_audio', false),
-      temp_cleanup: options.temp_cleanup !== false,
-      semantic_segment: options.semantic_segment !== false,
+      output_format: options.output_format ?? config.get('output.default_format', 'obsidian'),
+      keep_video: options.keep_video ?? config.get('file_management.keep_video', false),
+      keep_audio: options.keep_audio ?? config.get('file_management.keep_audio', false),
+      temp_cleanup: options.temp_cleanup ?? config.get('file_management.temp_cleanup', true),
+      semantic_segment: options.semantic_segment ?? config.get('transcription.semantic_segment', true),
       ...options
     };
 
