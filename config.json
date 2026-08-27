@@ -15,7 +15,10 @@
     "direct_priority": true,
     "ytdlp_fallback": true,
     "direct_parser": {
-      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1"
+      "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+      "max_retries": 3,
+      "retry_delay": 2000,
+      "request_delay": 1000
     },
     "ytdlp": {
       "enabled": true,

@@ -261,11 +261,6 @@ class ConfigManager {
     // 验证下载配置
     if (!this.config.download || typeof this.config.download !== 'object') {
       errors.push('download配置缺失或格式错误');
-    } else {
-      const validStrategies = ['auto', 'direct', 'ytdlp'];
-      if (!validStrategies.includes(this.config.download.strategy)) {
-        warnings.push(`download.strategy值"${this.config.download.strategy}"无效，应为${validStrategies.join('、')}`);
-      }
     }
 
     // 输出验证结果
